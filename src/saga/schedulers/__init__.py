@@ -22,7 +22,9 @@ from .olb import OLBScheduler
 from .smt import SMTScheduler
 from .sufferage import SufferageScheduler
 from .wba import WBAScheduler
+from .hill_climbing import Hill_Climbing
 from .parameter_annealing import Parameter_Annealing
+
 __all__ = [
     "BILScheduler",
     "BruteForceScheduler",
@@ -49,4 +51,5 @@ __all__ = [
     "SufferageScheduler",
     "WBAScheduler",
     "Parameter_Annealing",
+    "Hill_Climbing",
 ]
