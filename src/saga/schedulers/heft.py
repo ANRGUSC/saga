@@ -2,7 +2,15 @@ import pathlib
 from typing import List, Optional
 import numpy as np
 
-from saga import Schedule, Scheduler, ScheduledTask, TaskGraph, Network
+from saga import (
+    ConstraintViolation,
+    Network,
+    Schedule,
+    ScheduledTask,
+    Scheduler,
+    TaskGraph,
+    _finish_time,
+)
 from saga.schedulers.cpop import upward_rank
 
 thisdir = pathlib.Path(__file__).resolve().parent
@@ -53,7 +61,8 @@ class HeftScheduler(Scheduler):
             Schedule: The resulting schedule.
 
         Raises:
-            ValueError: If the instance is invalid.
+            ConstraintViolation: If no node in the network is allowed to run a task.
+            ValueError: If no eligible node gives a finite finish time.
         """
         schedule_order = heft_rank_sort(network, task_graph)
         schedule = schedule if schedule is not None else Schedule(task_graph, network)
@@ -61,30 +70,41 @@ class HeftScheduler(Scheduler):
         for task_name in schedule_order:
             if schedule.is_scheduled(task_name):
                 continue
+
+            allowed = schedule.allowed_nodes(task_name)
+            candidates = (
+                network.nodes
+                if allowed is None
+                else [node for node in network.nodes if node.name in allowed]
+            )
+            if not candidates:
+                raise ConstraintViolation(
+                    f"Task {task_name} has no allowed node in the network."
+                )
+
+            cost = task_graph.get_task(task_name).cost
             min_finish_time = np.inf
-            best_node = next(iter(network.nodes))  # arbitrary initialization
-            for node in network.nodes:
+            best = None
+            for node in candidates:
                 start_time = schedule.get_earliest_start_time(
                     task=task_name,
                     node=node,
                     append_only=False,
                     current_moment=min_start_time,
                 )
-                runtime = (
-                    task_graph.get_task(task_name).cost / network.get_node(node).speed
-                )
-                finish_time = start_time + runtime
+                finish_time = _finish_time(start_time, cost / node.speed)
                 if finish_time < min_finish_time:
                     min_finish_time = finish_time
-                    best_node = node
+                    # Subtracting runtime from the rounded finish can move the start earlier.
+                    best = (node, start_time)
+
+            if best is None:
+                raise ValueError(f"Task {task_name} has no finite finish time.")
+            best_node, best_start_time = best
             new_task = ScheduledTask(
                 node=best_node.name,
                 name=task_name,
-                start=min_finish_time
-                - (
-                    task_graph.get_task(task_name).cost
-                    / network.get_node(best_node).speed
-                ),
+                start=best_start_time,
                 end=min_finish_time,
             )
             schedule.add_task(new_task)
