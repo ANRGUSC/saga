@@ -7,6 +7,7 @@ from .etf import ETFScheduler
 from .fastest_node import FastestNodeScheduler
 from .fcp import FCPScheduler
 from .flb import FLBScheduler
+from .gcn import GCNScheduler
 from .gdl import GDLScheduler
 from .hbmct import HbmctScheduler
 from .heft import HeftScheduler
@@ -33,6 +34,7 @@ __all__ = [
     "FastestNodeScheduler",
     "FCPScheduler",
     "FLBScheduler",
+    "GCNScheduler",
     "GDLScheduler",
     "HbmctScheduler",
     "HeftScheduler",
