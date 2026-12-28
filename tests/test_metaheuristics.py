@@ -3,6 +3,7 @@ import random
 import pytest
 from saga import EPS, Network, Schedule, ScheduledTask, TaskGraph, ConstraintViolation
 from saga.schedulers import (
+    SteepestDescentScheduler,
     GeneticScheduler,
     ParticleSwarmScheduler,
     SimulatedAnnealingScheduler,
@@ -11,9 +12,16 @@ from saga.schedulers._population import _solve
 
 
 @pytest.fixture(
-    params=[GeneticScheduler, ParticleSwarmScheduler, SimulatedAnnealingScheduler]
+    params=[
+        SteepestDescentScheduler,
+        GeneticScheduler,
+        ParticleSwarmScheduler,
+        SimulatedAnnealingScheduler,
+    ]
 )
 def solver(request):
+    if request.param is SteepestDescentScheduler:
+        return request.param()
     return request.param(seed=5, evaluations=256)
 
 
@@ -97,3 +105,23 @@ def test_budget(method, budget):
     answer = _solve(method, (0, 2), (1, 3), cost, budget, 7, EPS)
     assert len(seen) == budget + 1
     assert sum(answer) == min(map(sum, seen))
+
+
+def test_steepest_full_pass_and_local_optimum():
+    # First improvement would take 10. Best improvement must take 01 first.
+    values = {(0, 0): 10, (1, 0): 9, (0, 1): 5, (1, 1): 3}
+    seen = []
+
+    def cost(x):
+        seen.append(x)
+        return values[x]
+
+    result = SteepestDescentScheduler()._optimize((0, 0), (2, 2), cost)
+    assert result == (1, 1)
+    assert seen == [(0, 0), (1, 0), (0, 1), (1, 1), (0, 0), (0, 1), (1, 0)]
+
+
+def test_steepest_rejects_tiny_improvement():
+    assert SteepestDescentScheduler()._optimize(
+        (0,), (2,), lambda x: 1 - x[0] * EPS / 2
+    ) == (0,)

@@ -1,5 +1,7 @@
 """HEFT-initialized assignment search with fixed chronological order."""
 
+from typing import ClassVar
+from abc import abstractmethod
 from math import inf, isfinite
 from pydantic import Field
 import networkx as nx
@@ -12,23 +14,33 @@ from saga import (
     Scheduler,
     TaskGraph,
 )
-from ._population import Method, Vector, _solve
+from ._population import Cost, Method, Vector, _solve
 
 
 class _MappingScheduler(Scheduler):
-    seed: int = Field(default=0, description="Seed of the private random generator.")
-    evaluations: int = Field(
-        default=1024, ge=1, description="Candidate evaluations after initialization."
-    )
+    @abstractmethod
+    def _optimize(self, initial: Vector, sizes: Vector, cost: Cost) -> Vector:
+        """Return an assignment for the fixed-order decoder."""
+        raise NotImplementedError
 
-    def _search(
+    def schedule(
         self,
-        method: Method,
         network: Network,
         task_graph: TaskGraph,
-        schedule: Schedule | None,
-        min_start_time: float,
+        schedule: Schedule | None = None,
+        min_start_time: float = 0.0,
     ) -> Schedule:
+        """Improve a HEFT-style mapping while preserving its chronological order.
+
+        Args:
+            network: Processor and link speeds.
+            task_graph: Precedence graph to schedule.
+            schedule: Optional predecessor-closed partial schedule to extend in place.
+            min_start_time: Earliest start of any newly scheduled task.
+
+        Returns:
+            The best schedule found, retaining the initial mapping on ties.
+        """
         result = schedule if schedule is not None else Schedule(task_graph, network)
         topo = list(nx.lexicographical_topological_sort(task_graph.graph))
         pending = [t for t in topo if not result.is_scheduled(t)]
@@ -133,6 +145,21 @@ class _MappingScheduler(Scheduler):
                     result.add_task(ScheduledTask(node=p, name=t, start=a, end=b))
             return max(prefix, max(free.values()))
 
-        best = _solve(method, initial, sizes, decode, self.evaluations, self.seed, EPS)
+        best = self._optimize(initial, sizes, decode)
         decode(best, True)
         return result
+
+
+class _RandomizedScheduler(_MappingScheduler):
+    """Common controls for stochastic assignment methods."""
+
+    method: ClassVar[Method]
+    seed: int = Field(default=0, description="Seed of the private random generator.")
+    evaluations: int = Field(
+        default=1024, ge=1, description="Candidate evaluations after initialization."
+    )
+
+    def _optimize(self, initial: Vector, sizes: Vector, cost: Cost) -> Vector:
+        return _solve(
+            self.method, initial, sizes, cost, self.evaluations, self.seed, EPS
+        )

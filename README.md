@@ -112,7 +112,9 @@ task_graph: TaskGraph = ...
 scheduler.schedule(network, task_graph)
 ```
 
-### Metaheuristic scheduling
+### Local search and metaheuristic scheduling
+
+`SteepestDescentScheduler()` deterministically evaluates every eligible single-task reassignment and applies the best strict improvement until no move improves makespan by more than EPS. It fixes the chronological order of the initial HEFT-style schedule, so this local optimum need not be globally optimal. With n tasks and m eligible processors per task, each pass evaluates n(m−1) candidates, including the final pass. There is no random seed or proposal limit. The neighborhood is a fixed-order restriction of the relocation moves in [Porto and Ribeiro (1995)](https://doi.org/10.1142/S012905339500004X), without tabu memory.
 
 `SimulatedAnnealingScheduler`, `GeneticScheduler` and `ParticleSwarmScheduler` accept `seed` (default 0) and `evaluations` (default 1024 proposals after initialization). Import them from `saga.schedulers` and use the same interface as HEFT. Each constructs a deterministic HEFT-style insertion schedule with lexical ties, fixes its chronological task order and searches processor assignments. Every move recomputes earliest starts in this order. The initial assignment remains eligible. No method guarantees optimality or improvement over another HEFT implementation.
 
