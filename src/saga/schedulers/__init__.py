@@ -19,10 +19,6 @@ from .minmin import MinMinScheduler
 from .msbc import MsbcScheduler
 from .mst import MSTScheduler
 from .olb import OLBScheduler
-from .simulated_annealing import SimulatedAnnealingScheduler
-from .genetic import GeneticScheduler
-from .particle_swarm import ParticleSwarmScheduler
-from .steepest_descent import SteepestDescentScheduler
 from .smt import SMTScheduler
 from .sufferage import SufferageScheduler
 from .wba import WBAScheduler
@@ -49,10 +45,6 @@ __all__ = [
     "MsbcScheduler",
     "MSTScheduler",
     "OLBScheduler",
-    "SimulatedAnnealingScheduler",
-    "GeneticScheduler",
-    "ParticleSwarmScheduler",
-    "SteepestDescentScheduler",
     "SMTScheduler",
     "SufferageScheduler",
     "WBAScheduler",
