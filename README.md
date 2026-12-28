@@ -112,6 +112,16 @@ task_graph: TaskGraph = ...
 scheduler.schedule(network, task_graph)
 ```
 
+### Metaheuristic scheduling
+
+`SimulatedAnnealingScheduler`, `GeneticScheduler` and `ParticleSwarmScheduler` accept `seed` (default 0) and `evaluations` (default 1024 proposals after initialization). Import them from `saga.schedulers` and use the same interface as HEFT. Each constructs a deterministic HEFT-style insertion schedule with lexical ties, fixes its chronological task order and searches processor assignments. Every move recomputes earliest starts in this order. The initial assignment remains eligible. No method guarantees optimality or improvement over another HEFT implementation.
+
+- [Orsila et al.](https://zakalwe.fi/~shd/publications/orsila_parameterizing_simulated_annealing_2006.pdf) motivate single-task moves and logistic acceptance normalized by initial cost. Geometric temperature steps span one nominal neighborhood each, with a fixed proposal budget and relative temperature range 0.04 to 0.0002 when at least two levels fit.
+- [Daoud and Kharma](https://doi.org/10.1016/j.jpdc.2011.05.005) motivate heuristic seeding, rank selection with replacement and elitism. The fixed order permits two-cut processor crossover with single-gene relocation instead of task-list swaps. The two best individuals survive each generation.
+- [Wang and Zuo](https://doi.org/10.1109/JAS.2021.1003982) motivate rounded resource coordinates. The swarm uses bounded position updates with personal and global attraction, without optimizing priorities or cloud leasing. Both population methods use up to 16 members.
+
+These are adaptations. The methods share the [HEFT](https://doi.org/10.1109/71.993206) initial priority rule. Eligibility lists are sorted by node name, so processor labels can affect swarm distances. Committed jobs must be predecessor-closed and are treated as a frozen prefix per processor. Zero-speed links are unavailable. On sparse networks or with placement restrictions, greedy initialization may raise an error even if another initial assignment would be feasible.
+
 ### Examples
 
 The repository contains several example scripts illustrating different algorithms and scenarios.
