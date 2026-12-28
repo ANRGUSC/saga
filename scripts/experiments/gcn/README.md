@@ -1,5 +1,7 @@
 # GCNScheduler transfer study
 
+[Read the four-page report](results/SAGA-GCN.pdf) or inspect the [per-cell results](results/cells.csv).
+
 Run from this directory after installing SAGA with development dependencies. The study used Python 3.12, NumPy 2.3.5, WfCommons 1.6 and a C++17 compiler on Linux. The scripts use fork-based multiprocessing. Training and inference in the library do not require multiprocessing, a compiler or WfCommons.
 
     export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0
