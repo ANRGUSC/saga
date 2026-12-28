@@ -112,6 +112,29 @@ task_graph: TaskGraph = ...
 scheduler.schedule(network, task_graph)
 ```
 
+### Training and using GCNScheduler
+
+The scheduler follows [Kiamari and Krishnamachari (GNNet 2022)](https://doi.org/10.1145/3565473.3569185). Train on a collection of (Network, TaskGraph) pairs. Evaluate on separate instances. Training is explicit and never runs inside schedule().
+
+```python
+from saga.learning import train_gcn
+from saga.schedulers import HeftScheduler, GCNScheduler
+from saga.utils.random_graphs import get_network, get_diamond_dag
+
+examples = [(get_network(4), get_diamond_dag()) for _ in range(24)]
+model = train_gcn(examples[:20], teacher=HeftScheduler(),
+                  validation=examples[20:], epochs=5, seed=17)
+model.save("diamond.npz")
+scheduler = GCNScheduler.from_checkpoint("diamond.npz")
+schedule = scheduler.schedule(get_network(4), get_diamond_dag())
+```
+
+This example exercises the API. Choose representative training graphs for the application. A checkpoint supports different DAG sizes but requires the same processor count. Processors are ordered by increasing speed and then by name. Use any deterministic SAGA teacher returning a complete schedule, or supply labels directly to fit_gcn. Checkpoint metadata identifies the teacher, seed, number of examples and selected epoch.
+
+The NumPy model updates both task and arc embeddings. It jointly scales execution and transfer times by the largest finite cost per graph. It predicts processor labels, then uses earliest feasible insertion in lexicographic topological order. This decoder can change the teacher's local task order. The decoder respects eligibility and existing predecessor-closed partial schedules but does not backtrack on disconnected networks. The model requires finite positive processor speeds. No new package dependencies, default weights or automatic downloads are needed.
+
+See the [cross-dataset experiment](scripts/experiments/gcn/README.md) for the four-teacher design.
+
 ### Examples
 
 The repository contains several example scripts illustrating different algorithms and scenarios.
