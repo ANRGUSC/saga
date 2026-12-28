@@ -11,7 +11,7 @@ SAGA: **S**cheduling **A**lgorithms **Ga**thered.
 ## Introduction
 
 SAGA – Scheduling Algorithms Gathered – is a Python toolkit/library for designing, comparing, and visualising DAG-based computational workflow-scheduler performance on heterogeneous compute networks (also known as dispersed computing).
-It ships with a collection of scheduling algorithms, including classic heuristics (HEFT, CPOP), brute-force baselines, SMT-based optimisers, and more, all under one cohesive API.
+It ships with a collection of scheduling algorithms, including classic heuristics (HEFT, CPOP), brute-force baselines, SMT and MILP optimisers, and more, all under one cohesive API.
 
 The algorithms are all implemented in Python using a common interface.  Scripts for validating and comparing the performance of the algorithms are also provided.
 
@@ -111,6 +111,23 @@ network: Network = ...
 task_graph: TaskGraph = ...
 scheduler.schedule(network, task_graph)
 ```
+
+For an optimal makespan baseline on small workflows, use SciPy's HiGHS solver:
+
+```python
+from saga.schedulers import MILPScheduler
+
+schedule = MILPScheduler(time_limit=30).schedule(network, task_graph)
+print(schedule.makespan)
+```
+
+This model assumes nonpreemptive tasks, one task per processor at a time, and
+fixed transfer delays without link contention. It supports the same optional
+partial schedule, placement constraints, and minimum start time as the other
+schedulers. The time limit is optional and measured in seconds. If HiGHS
+reaches it before proving optimality within solver tolerances, the scheduler
+raises `TimeoutError`. Infeasible placements raise `ConstraintViolation`
+or `ValueError`.
 
 ### Examples
 

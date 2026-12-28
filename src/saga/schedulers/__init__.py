@@ -15,6 +15,7 @@ from .peft import PEFTScheduler
 from .maxmin import MaxMinScheduler
 from .mct import MCTScheduler
 from .met import METScheduler
+from .milp import MILPScheduler
 from .minmin import MinMinScheduler
 from .msbc import MsbcScheduler
 from .mst import MSTScheduler
@@ -41,6 +42,7 @@ __all__ = [
     "MaxMinScheduler",
     "MCTScheduler",
     "METScheduler",
+    "MILPScheduler",
     "MinMinScheduler",
     "MsbcScheduler",
     "MSTScheduler",
