@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="516" height="185" preserveAspectRatio="xMinYMin meet" viewBox="0 0 516 185" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="516" height="185"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-185)" style="clip-path: url(#clip)">
+		<g transform="">
+			<polygon points="40 30, 40 150, 220 110, 220 30" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(84%,94%,92%); fill-rule: evenodd;"/>
+			<path d="M 40,30 L 270,30 Z" style="stroke: rgb(7%,18%,28%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,30 L 40,160 Z" style="stroke: rgb(7%,18%,28%); stroke-linecap: butt; stroke-width: 1;"/>
+			<path d="M 40,150 L 220,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 220,110 L 220,30 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 2;"/>
+			<path d="M 40,110 L 43,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 46,110 L 49,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 52,110 L 55,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 58,110 L 61,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 64,110 L 67,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 70,110 L 73,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 76,110 L 79,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 82,110 L 85,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 88,110 L 91,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 94,110 L 97,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 100,110 L 103,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 106,110 L 109,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 112,110 L 115,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 118,110 L 121,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 124,110 L 127,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 130,110 L 133,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 136,110 L 139,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 142,110 L 145,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 148,110 L 151,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 154,110 L 157,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 160,110 L 163,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 166,110 L 169,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 172,110 L 175,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 178,110 L 181,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 184,110 L 187,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 190,110 L 193,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 196,110 L 199,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 202,110 L 205,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 208,110 L 211,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<path d="M 214,110 L 217,110 Z" style="stroke: rgb(0%,41%,40%); stroke-linecap: butt; stroke-width: 0.6;"/>
+			<circle cx="40" cy="150" r="3.4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<circle cx="220" cy="110" r="3.4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,41%,40%); fill-rule: evenodd;"/>
+			<circle cx="202" cy="126" r="3.4" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(71%,27%,13%); fill-rule: evenodd;"/>
+			<text x="4" y="169" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,338) scale(1,-1)">B rate (inputs/s)</text>
+			<text x="8" y="147" style="font-family: Helvetica; font-size: 10px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,294) scale(1,-1)">1/4</text>
+			<text x="8" y="107" style="font-family: Helvetica; font-size: 10px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,214) scale(1,-1)">1/6</text>
+			<text x="26" y="20" style="font-family: Helvetica; font-size: 10px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,40) scale(1,-1)">0</text>
+			<text x="212" y="15" style="font-family: Helvetica; font-size: 10px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,30) scale(1,-1)">1/6</text>
+			<text x="59" y="10" style="font-family: Helvetica-Bold; font-size: 10px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,20) scale(1,-1)">A rate (inputs/s)</text>
+			<text x="66" y="65" style="font-family: Helvetica-Bold; font-size: 11px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,130) scale(1,-1)">Within load bounds</text>
+			<text x="290" y="150" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(71%,27%,13%); stroke:none;" transform="translate(0,300) scale(1,-1)">Requested rates (0.15, 0.20)</text>
+			<text x="290" y="131" style="font-family: Helvetica; font-size: 10.5px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,262) scale(1,-1)">P1 load = 6 x 0.15 = 0.90</text>
+			<text x="290" y="116" style="font-family: Helvetica; font-size: 10.5px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,232) scale(1,-1)">P2 load = 2 x 0.15 + 4 x 0.20 = 1.10</text>
+			<text x="290" y="101" style="font-family: Helvetica; font-size: 10.5px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,202) scale(1,-1)">P2 exceeds capacity by 10%.</text>
+			<text x="290" y="70" style="font-family: Helvetica-Bold; font-size: 12px;fill: rgb(0%,41%,40%); stroke:none;" transform="translate(0,140) scale(1,-1)">At the corner (1/6, 1/6)</text>
+			<text x="290" y="51" style="font-family: Helvetica; font-size: 10.5px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,102) scale(1,-1)">A uses all of P1 and one third of P2.</text>
+			<text x="290" y="36" style="font-family: Helvetica; font-size: 10.5px;fill: rgb(7%,18%,28%); stroke:none;" transform="translate(0,72) scale(1,-1)">B uses the remaining two thirds of P2.</text>
+		</g>
+	</g>
+</svg>
