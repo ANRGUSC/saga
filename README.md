@@ -16,6 +16,8 @@ It ships with a collection of scheduling algorithms, including classic heuristic
 The algorithms are all implemented in Python using a common interface.  Scripts for validating and comparing the performance of the algorithms are also provided.
 
 
+[Tutorial: Change processor selection in five lines of Python](scripts/examples/placement_scores/README.md) using a custom score or one of five resource objectives.
+
 ## Prerequisites
 
 ### Python Version

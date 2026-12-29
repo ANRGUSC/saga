@@ -1,7 +1,9 @@
 from copy import deepcopy
 import heapq
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+from typing import Any
+from saga.schedulers.parametric.objectives import Score, evaluate, resolve_score
 from enum import Enum
 
 from saga import (
@@ -113,9 +115,35 @@ class GreedyInsert(InsertTask):
         description="Whether to only schedule tasks on the critical path.",
     )
 
+    score: Score | str | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+        description="Optional placement score or registered name. Lower scores win.",
+    )
+    score_params: dict[str, Any] = Field(
+        default_factory=dict,
+        exclude_if=lambda value: not value,
+        description="Keyword arguments for a named score.",
+    )
+
+    @model_validator(mode="after")
+    def _validate_score(self) -> "GreedyInsert":
+        if self.score is None:
+            if self.score_params:
+                raise ValueError("score_params requires a named score")
+        else:
+            if self.compare != GreedyInsertCompareFuncs.EFT:
+                raise ValueError("Choose either score or a non-default compare rule")
+            resolve_score(self.score, self.score_params)
+        return self
+
     def _compare(
         self, new: ScheduledTask, cur: ScheduledTask, schedule: Schedule
     ) -> float:
+        # Sufferage needs the difference, not just the preferred candidate.
+        if self.score is not None:
+            score = resolve_score(self.score, self.score_params)
+            return evaluate(score, schedule, new) - evaluate(score, schedule, cur)
         return self.compare.compare(new, cur, schedule)
 
     def call(
@@ -158,6 +186,12 @@ class GreedyInsert(InsertTask):
             if np.isclose(ranks[task.name], critical_rank):
                 considered_nodes = [fastest_node]
 
+        score = (
+            resolve_score(self.score, self.score_params)
+            if self.score is not None
+            else None
+        )
+        best_value = float("inf")
         for _node in considered_nodes:
             exec_time = task.cost / _node.speed
             start_time = schedule.get_earliest_start_time(
@@ -173,7 +207,11 @@ class GreedyInsert(InsertTask):
                 start=start_time,
                 end=start_time + exec_time,
             )
-            if best_task is None or self._compare(new_task, best_task, schedule) < 0:
+            if score is not None:
+                value = evaluate(score, schedule, new_task)
+                if value < best_value:
+                    best_task, best_value = new_task, value
+            elif best_task is None or self._compare(new_task, best_task, schedule) < 0:
                 best_task = new_task
 
         if best_task is None:
