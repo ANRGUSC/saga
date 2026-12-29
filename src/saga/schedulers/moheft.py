@@ -3,7 +3,7 @@
 from pydantic import Field
 from saga import ConstraintViolation, Network, Schedule, TaskGraph
 from saga.pareto_search import ParetoScheduler, domains, insert, rank_and_distance
-from saga.schedulers.heft import heft_rank_sort
+from saga.pareto_search import priority_order
 
 
 class MOHEFT(ParetoScheduler):
@@ -41,7 +41,7 @@ class MOHEFT(ParetoScheduler):
         )
         choices = domains(network, task_graph, start.node_constraints)
         beam = [start]
-        for task in heft_rank_sort(network, task_graph):
+        for task in priority_order(network, task_graph):
             if start.is_scheduled(task):
                 continue
             children = []
