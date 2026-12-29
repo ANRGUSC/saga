@@ -33,6 +33,8 @@ For more information on managing Python versions with uv, refer to the [uv docum
 
 ## Usage
 
+[Schedule multiple workflows and compare fairness](scripts/examples/workflows/README.md) using joint HEFT and workflow priorities.
+
 ### Installation
 
 #### Local Installation
