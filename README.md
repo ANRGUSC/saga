@@ -138,3 +138,7 @@ A research paper that goes with this repo and that contains useful details is av
 This work was supported in part by Army Research Laboratory under Cooperative Agreement [W911NF-17-2-0196](https://www.usaspending.gov/award/ASST_NON_W911NF1720196_097).
 
 This material is based upon work supported by the National Science Foundation under Award No. [2451267](https://www.nsf.gov/awardsearch/show-award?AWD_ID=2451267).
+
+### Shared scheduling objectives
+
+[Use one objective for greedy placement and complete schedules](scripts/examples/placement_scores/README.md#5-reuse-the-objective-on-complete-schedules) with `saga.objectives`.

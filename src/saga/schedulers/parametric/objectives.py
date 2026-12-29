@@ -106,7 +106,10 @@ def cost(
 
 
 def peak_memory(
-    schedule: Schedule, candidate: ScheduledTask, *, memory: Mapping[str, float]
+    schedule: Schedule,
+    candidate: ScheduledTask | None = None,
+    *,
+    memory: Mapping[str, float],
 ) -> float:
     """Peak aggregate working set across devices over half-open execution intervals."""
     events: dict[float, float] = {}
@@ -123,7 +126,8 @@ def peak_memory(
     for _, tasks in schedule.items():
         for task in tasks:
             add(task)
-    add(candidate)
+    if candidate is not None:
+        add(candidate)
     peak = live = 0.0
     for time in sorted(events):
         live += events[time]

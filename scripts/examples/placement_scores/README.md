@@ -115,3 +115,31 @@ are unique within a process. JSON stores the name and parameters only.
 Version the function and any external data it reads. Reuse the original
 `compare=` options by omitting `score`. Combining a score with a non-default
 comparison raises a validation error.
+
+## 5. Reuse the objective on complete schedules
+
+A placement score ranks a proposed insertion. A metric evaluates the resulting
+schedule. The two numbers can differ. For example, an extra 2 J might bring
+the total to 14 J. An incoming-only score cannot anticipate an unscheduled
+consumer. Use an explicit placement rule if the metric requires complete input.
+
+```python
+from saga.objectives import Objective, energy as energy_objective, throughput
+
+joules = energy_objective(power={"A": 4, "B": 2}, per_unit=0.25)
+plan = run(GreedyInsert(score=joules.score_placement))
+assert joules.evaluate(plan) == 15
+assert joules(run(restored)) == 14
+assert throughput()(plan) == 1 / plan.throughput
+waiting = Objective(lambda s: sum(t.start for _, group in s.items() for t in group))
+assert waiting(run(GreedyInsert(score=waiting.score_placement))) >= 0
+```
+
+All objectives minimize finite costs. The factories in `saga.objectives`
+include the five names above with the same keyword parameters, plus
+`makespan()`, `throughput()` (seconds per input) and
+`reliability_loss({("task", "node"): probability, ...})` (one minus the
+product of independent success probabilities). Without an explicit placement
+rule, Objective evaluates a copy of the schedule extended by the candidate.
+`additive(charge)` sums independent per-task charges. Do not sum peak loads
+or predictive charges. These Python objects are for in-process use.

@@ -164,7 +164,7 @@ def test_tutorial_runs_in_fresh_process():
         / "scripts/examples/placement_scores/README.md"
     )
     blocks = re.findall(r"```python\n(.*?)```", path.read_text(), re.S)
-    assert len(blocks) == 5
+    assert len(blocks) == 6
     subprocess.run([sys.executable, "-c", "\n".join(blocks)], check=True)
 
 
