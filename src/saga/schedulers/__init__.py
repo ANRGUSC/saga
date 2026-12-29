@@ -1,3 +1,4 @@
+from .moheft import MOHEFT
 from .bil import BILScheduler
 from .brute_force import BruteForceScheduler
 from .cpop import CpopScheduler
@@ -24,6 +25,7 @@ from .sufferage import SufferageScheduler
 from .wba import WBAScheduler
 
 __all__ = [
+    "MOHEFT",
     "BILScheduler",
     "BruteForceScheduler",
     "CpopScheduler",

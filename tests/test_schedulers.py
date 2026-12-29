@@ -3,7 +3,9 @@ import pytest
 import traceback
 
 from saga import Network, Scheduler, TaskGraph
+from saga.objectives import makespan, communication
 from saga.schedulers import (
+    MOHEFT,
     BruteForceScheduler,
     CpopScheduler,
     DuplexScheduler,
@@ -52,6 +54,7 @@ def run_test(scheduler: Scheduler, network: Network, task_graph: TaskGraph) -> b
 
 # Parametrize the schedulers
 schedulers = [
+    MOHEFT(metrics=(makespan(), communication()), width=4),
     HeftScheduler(),
     PEFTScheduler(),
     CpopScheduler(),

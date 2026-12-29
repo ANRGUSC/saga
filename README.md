@@ -16,6 +16,8 @@ It ships with a collection of scheduling algorithms, including classic heuristic
 The algorithms are all implemented in Python using a common interface.  Scripts for validating and comparing the performance of the algorithms are also provided.
 
 
+[Tutorial: Change processor selection in five lines of Python](scripts/examples/placement_scores/README.md) using a custom score or one of five resource objectives.
+
 ## Prerequisites
 
 ### Python Version
@@ -136,3 +138,44 @@ A research paper that goes with this repo and that contains useful details is av
 This work was supported in part by Army Research Laboratory under Cooperative Agreement [W911NF-17-2-0196](https://www.usaspending.gov/award/ASST_NON_W911NF1720196_097).
 
 This material is based upon work supported by the National Science Foundation under Award No. [2451267](https://www.nsf.gov/awardsearch/show-award?AWD_ID=2451267).
+
+### Shared scheduling objectives
+
+[Use one objective for greedy placement and complete schedules](scripts/examples/placement_scores/README.md#5-reuse-the-objective-on-complete-schedules) with `saga.objectives`.
+
+### Pareto analysis
+
+Run `uv run python scripts/examples/pareto/fork_join.py` to reproduce the
+[81-placement example](scripts/examples/pareto/fork_join.py) and write
+`fork_join.pdf`. Both axes are minimized. Seven points are nondominated,
+but only five minimize a weighted sum. A deadline of 8 recovers the best
+on-time reliability, a point the weighted sweep cannot reach.
+
+Use `saga.pareto.weighted_sum(metrics, weights, bounds)` with fixed,
+increasing reference ranges. Omit bounds to combine raw costs. Select
+among completed schedules with `minimize(plans, failure, [Limit(time, 8)])`.
+This filters the supplied candidates and reports an empty feasible set.
+It does not enforce feasibility during search. For two costs,
+`supported_weights(points)` intersects linear inequalities using exact
+fractions of the input values and normalizes over the entire supplied set.
+These results describe the sampled frontier unless enumeration is exhaustive.
+
+### Multiobjective list scheduling
+
+Run `uv run python scripts/examples/pareto/moheft_demo.py` for the
+[comparison with weighted HEFT and enumeration](scripts/examples/pareto/moheft_demo.py).
+`MOHEFT(metrics=metrics, width=16).frontier(net, dag)` in `saga.schedulers`
+returns one schedule per distinct nondominated vector it finds. Each step
+extends retained schedules with the next HEFT-ranked task. When two
+prefixes place the fork on different processors, the slower prefix may
+later avoid a transfer. This adaptation retains additional dominance
+fronts when space permits and uses crowding distance to spread the choices.
+
+Use metrics defined on partial schedules. Increasing width consumes more
+memory and can change which trade-offs survive. Width 81 explores every
+assignment on this example. A fixed task order need not cover every
+possible schedule on other graphs. The plot uses full-enumeration ranges
+for the 11 greedy weights. This is a heuristic comparison, distinct from
+optimizing a weighted sum exactly over all placements.
+
+Like HEFT, `schedule()` returns one Schedule. It chooses the first solution in lexicographic metric order. Use `frontier()` to retain the alternatives.
