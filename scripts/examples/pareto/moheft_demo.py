@@ -2,14 +2,14 @@
 
 from fork_join import instance, enumerate_plans
 from saga.pareto import plot_frontier, weighted_sum
-from saga.pareto_search import MOHEFT
+from saga.schedulers import MOHEFT
 from saga.schedulers.parametric import ParametricScheduler
 from saga.schedulers.parametric.components import GreedyInsert, UpwardRanking
 
 
 def compare():
     net, dag, metrics = instance()
-    solver = MOHEFT(metrics, width=16)
+    solver = MOHEFT(metrics=metrics, width=16)
     data = list(enumerate_plans())
     vectors = [solver.point(s) for s in data]
     bounds = [(min(v), max(v)) for v in zip(*vectors)]
@@ -24,7 +24,7 @@ def compare():
     groups = {
         "Exact": solver.witnesses(data),
         "Weighted HEFT": solver.witnesses(weighted),
-        "MOHEFT": solver.schedule(net, dag),
+        "MOHEFT": solver.frontier(net, dag),
     }
     for label, plans in groups.items():
         print(label, [solver.point(s) for s in plans])

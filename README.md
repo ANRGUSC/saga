@@ -164,7 +164,7 @@ These results describe the sampled frontier unless enumeration is exhaustive.
 
 Run `uv run python scripts/examples/pareto/moheft_demo.py` for the
 [comparison with weighted HEFT and enumeration](scripts/examples/pareto/moheft_demo.py).
-`MOHEFT(metrics, width=16).schedule(net, dag)` in `saga.pareto_search`
+`MOHEFT(metrics=metrics, width=16).frontier(net, dag)` in `saga.schedulers`
 returns one schedule per distinct nondominated vector it finds. Each step
 extends retained schedules with the next HEFT-ranked task. When two
 prefixes place the fork on different processors, the slower prefix may
@@ -177,3 +177,5 @@ assignment on this example. A fixed task order need not cover every
 possible schedule on other graphs. The plot uses full-enumeration ranges
 for the 11 greedy weights. This is a heuristic comparison, distinct from
 optimizing a weighted sum exactly over all placements.
+
+Like HEFT, `schedule()` returns one Schedule. It chooses the first solution in lexicographic metric order. Use `frontier()` to retain the alternatives.

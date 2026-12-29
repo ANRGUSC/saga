@@ -1,13 +1,13 @@
-"""Schedulers returning a set of schedules, separate from Scheduler.schedule."""
+"""Shared Pareto selection and optional multi-result scheduler interface."""
 
-from abc import ABC, abstractmethod
+from abc import abstractmethod
 from collections.abc import Sequence
-from dataclasses import dataclass
+from pydantic import Field
 from math import inf
 from saga import ConstraintViolation, Network, Schedule, ScheduledTask, TaskGraph
 from saga.objectives import Metric, checked
 from saga.pareto import Point, dominates, frontier
-from saga.schedulers.heft import heft_rank_sort
+from saga import Scheduler
 
 
 def rank_and_distance(points: Sequence[Point]) -> list[tuple[int, float]]:
@@ -64,13 +64,13 @@ def domains(
     return result
 
 
-def insert(schedule: Schedule, task: str, node: str) -> bool:
+def insert(schedule: Schedule, task: str, node: str, earliest: float = 0) -> bool:
     """Insert in the earliest feasible gap. Return False for an unreachable input."""
     for edge in schedule.task_graph.in_edges(task):
         source = schedule.get_scheduled_task(edge.source).node
         if schedule.network.get_edge(source, node).speed <= 0:
             return False
-    start = schedule.get_earliest_start_time(task, node)
+    start = schedule.get_earliest_start_time(task, node, current_moment=earliest)
     duration = (
         schedule.task_graph.get_task(task).cost / schedule.network.get_node(node).speed
     )
@@ -80,71 +80,52 @@ def insert(schedule: Schedule, task: str, node: str) -> bool:
     return True
 
 
-@dataclass(frozen=True)
-class ParetoScheduler(ABC):
-    """Return one witness per distinct nondominated vector found. All costs minimized."""
+class ParetoScheduler(Scheduler):
+    """Minimize a sequence of costs, with lexicographic preference for a single result."""
 
-    metrics: Sequence[Metric]
-
-    def __post_init__(self) -> None:
-        if len(self.metrics) < 2:
-            raise ValueError("Supply at least two metrics")
+    metrics: tuple[Metric, ...] = Field(min_length=2)
 
     def point(self, schedule: Schedule) -> Point:
+        """Evaluate all costs in the configured preference order."""
         return tuple(checked(f(schedule)) for f in self.metrics)
 
     def witnesses(self, plans: Sequence[Schedule]) -> list[Schedule]:
+        """Keep one schedule per nondominated vector in lexicographic order."""
         by_point = {self.point(s): s for s in plans}
         return [by_point[p] for p in frontier(by_point)]
 
+    def schedule(
+        self,
+        network: Network,
+        task_graph: TaskGraph,
+        schedule: Schedule | None = None,
+        min_start_time: float = 0.0,
+        node_constraints: dict[str, set[str]] | None = None,
+    ) -> Schedule:
+        """Select the lexicographically first solution on the computed frontier.
+
+        Args:
+            network: Processors and links.
+            task_graph: DAG to schedule.
+            schedule: Optional predecessor-closed prefix, left unchanged.
+            min_start_time: Earliest start for new tasks.
+            node_constraints: Eligibility when creating a schedule.
+
+        Returns:
+            One schedule minimizing the first metric among the solutions found.
+        """
+        return self.frontier(
+            network, task_graph, schedule, min_start_time, node_constraints
+        )[0]
+
     @abstractmethod
-    def schedule(
+    def frontier(
         self,
         network: Network,
         task_graph: TaskGraph,
-        *,
+        schedule: Schedule | None = None,
+        min_start_time: float = 0.0,
         node_constraints: dict[str, set[str]] | None = None,
     ) -> list[Schedule]:
-        """Search for feasible schedules under optional per-task restrictions."""
-
-
-@dataclass(frozen=True)
-class MOHEFT(ParetoScheduler):
-    """Bounded list search adapted from Durillo et al., doi:10.1109/CloudCom.2012.6427573.
-
-    Metrics must work on prefixes. Keep additional fronts if the first
-    front fits, since prefix dominance need not survive later transfers.
-    """
-
-    width: int = 16
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        if self.width < 1:
-            raise ValueError("width must be positive")
-
-    def schedule(
-        self,
-        network: Network,
-        task_graph: TaskGraph,
-        *,
-        node_constraints: dict[str, set[str]] | None = None,
-    ) -> list[Schedule]:
-        choices = domains(network, task_graph, node_constraints)
-        beam = [Schedule(task_graph, network, node_constraints=node_constraints)]
-        for task in heft_rank_sort(network, task_graph):
-            children = []
-            for parent in beam:
-                for node in choices[task]:
-                    trial = parent.model_copy(deep=True)
-                    if insert(trial, task, node):
-                        children.append(trial)
-            if not children:
-                raise ConstraintViolation(f"No retained placement can reach {task}")
-            if len(children) > self.width:
-                priorities = rank_and_distance([self.point(s) for s in children])
-                indices = sorted(range(len(children)), key=priorities.__getitem__)
-                beam = [children[i] for i in indices[: self.width]]
-            else:
-                beam = children
-        return self.witnesses(beam)
+        """Search for feasible schedules under optional task restrictions."""
+        raise NotImplementedError

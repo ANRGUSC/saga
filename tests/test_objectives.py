@@ -3,6 +3,15 @@ from saga import Network, Schedule, ScheduledTask, TaskGraph
 from saga import objectives as o
 
 
+def test_import_objectives_before_schedulers():
+    import subprocess, sys
+
+    subprocess.run(
+        [sys.executable, "-c", "import saga.objectives; import saga.schedulers"],
+        check=True,
+    )
+
+
 def test_metrics_and_insertion():
     n = Network.create(nodes=[("a", 1), ("b", 1)], edges=[("a", "b", 1)])
     g = TaskGraph.create(tasks=[("x", 1), ("y", 2)], dependencies=[("x", "y", 3)])
