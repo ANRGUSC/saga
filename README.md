@@ -16,6 +16,8 @@ It ships with a collection of scheduling algorithms, including classic heuristic
 The algorithms are all implemented in Python using a common interface.  Scripts for validating and comparing the performance of the algorithms are also provided.
 
 
+[Tutorial: Change processor selection in five lines of Python](scripts/examples/placement_scores/README.md) using a custom score or one of five resource objectives.
+
 ## Prerequisites
 
 ### Python Version
@@ -112,6 +114,18 @@ task_graph: TaskGraph = ...
 scheduler.schedule(network, task_graph)
 ```
 
+### Local search and metaheuristic scheduling
+
+`SteepestDescentScheduler()` deterministically evaluates every eligible single-task reassignment and applies the best strict improvement until no move improves makespan by more than EPS. It fixes the chronological order of the initial HEFT-style schedule, so this local optimum need not be globally optimal. With n tasks and m eligible processors per task, each pass evaluates n(m−1) candidates, including the final pass. There is no random seed or proposal limit. The neighborhood is a fixed-order restriction of the relocation moves in [Porto and Ribeiro (1995)](https://doi.org/10.1142/S012905339500004X), without tabu memory.
+
+`SimulatedAnnealingScheduler`, `GeneticScheduler` and `ParticleSwarmScheduler` accept `seed` (default 0) and `evaluations` (default 1024 proposals after initialization). Import them from `saga.schedulers` and use the same interface as HEFT. Each constructs a deterministic HEFT-style insertion schedule with lexical ties, fixes its chronological task order and searches processor assignments. Every move recomputes earliest starts in this order. The initial assignment remains eligible. No method guarantees optimality or improvement over another HEFT implementation.
+
+- [Orsila et al.](https://zakalwe.fi/~shd/publications/orsila_parameterizing_simulated_annealing_2006.pdf) motivate single-task moves and logistic acceptance normalized by initial cost. Geometric temperature steps span one nominal neighborhood each, with a fixed proposal budget and relative temperature range 0.04 to 0.0002 when at least two levels fit.
+- [Daoud and Kharma](https://doi.org/10.1016/j.jpdc.2011.05.005) motivate heuristic seeding, rank selection with replacement and elitism. The fixed order permits two-cut processor crossover with single-gene relocation instead of task-list swaps. The two best individuals survive each generation.
+- [Wang and Zuo](https://doi.org/10.1109/JAS.2021.1003982) motivate rounded resource coordinates. The swarm uses bounded position updates with personal and global attraction, without optimizing priorities or cloud leasing. Both population methods use up to 16 members.
+
+These are adaptations. The methods share the [HEFT](https://doi.org/10.1109/71.993206) initial priority rule. Eligibility lists are sorted by node name, so processor labels can affect swarm distances. Committed jobs must be predecessor-closed and are treated as a frozen prefix per processor. Zero-speed links are unavailable. On sparse networks or with placement restrictions, greedy initialization may raise an error even if another initial assignment would be feasible.
+
 ### Examples
 
 The repository contains several example scripts illustrating different algorithms and scenarios.
@@ -136,3 +150,25 @@ A research paper that goes with this repo and that contains useful details is av
 This work was supported in part by Army Research Laboratory under Cooperative Agreement [W911NF-17-2-0196](https://www.usaspending.gov/award/ASST_NON_W911NF1720196_097).
 
 This material is based upon work supported by the National Science Foundation under Award No. [2451267](https://www.nsf.gov/awardsearch/show-award?AWD_ID=2451267).
+
+### Shared scheduling objectives
+
+[Use one objective for greedy placement and complete schedules](scripts/examples/placement_scores/README.md#5-reuse-the-objective-on-complete-schedules) with `saga.objectives`.
+
+### Compare local and population searches across objectives
+
+Run `uv run python scripts/examples/search_objectives/main.py` for a
+[reproducible comparison](scripts/examples/search_objectives/main.py).
+Choose `GeneticScheduler(objective=energy(power, per_unit), seed=7, evaluations=64)`
+or pass any finite deterministic function of a full schedule. The default
+keeps the fast makespan decoder. Custom metrics evaluate isolated candidate
+schedules, including any frozen prefix. Costs are minimized and may be negative.
+The example reports seconds, joules, seconds per input and failure probability
+for every optimization target. The fast node uses 3 J per work unit versus
+1 J on the slow one. All-local makespans are 3 and 6 seconds respectively.
+
+Steepest descent scans entire neighborhoods. The other three methods use
+the same proposal budget after initialization. Fix a seed for repeatability,
+then compare several seeds at equal budgets. Report wall time separately,
+since metric evaluation may dominate search. The fixed HEFT order limits
+the assignments and timings explored.
