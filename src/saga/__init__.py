@@ -707,6 +707,14 @@ class Schedule(BaseModel):
                     self._comm_load[key] = self._comm_load.get(key, 0.0) + sign * cost
 
     @property
+    def bottleneck(self) -> float:
+        """Maximum compute or link load, including zero for an empty schedule."""
+        return max(
+            max(self._compute_load.values(), default=0.0),
+            max(self._comm_load.values(), default=0.0),
+        )
+
+    @property
     def throughput(self) -> float:
         """Get the throughput of the schedule: 1 / (most-loaded compute node or comm link).
 
@@ -719,9 +727,7 @@ class Schedule(BaseModel):
         """
         if not any(self.mapping.values()):
             raise ValueError("Schedule is empty, so throughput is undefined.")
-        compute_bottleneck = max(self._compute_load.values(), default=0.0)
-        comm_bottleneck = max(self._comm_load.values(), default=0.0)
-        bottleneck = max(comm_bottleneck, compute_bottleneck)
+        bottleneck = self.bottleneck
         if bottleneck <= 0:
             raise ValueError(
                 "Schedule has no positive bottleneck, so throughput is undefined: "
