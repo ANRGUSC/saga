@@ -4,13 +4,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from math import isfinite, prod
 from saga import Schedule, ScheduledTask
-from saga.schedulers.parametric.objectives import (
-    Score,
-    resolve_score,
-    evaluate,
-    peak_memory as memory_score,
-)
 
+Score = Callable[[Schedule, ScheduledTask], float]
 Metric = Callable[[Schedule], float]
 
 
@@ -38,7 +33,7 @@ class Objective:
 
     def score_placement(self, schedule: Schedule, candidate: ScheduledTask) -> float:
         if self.placement is not None:
-            return evaluate(self.placement, schedule, candidate)
+            return checked(self.placement(schedule, candidate))
         trial = schedule.model_copy(deep=True)
         trial.add_task(candidate)
         return self.evaluate(trial)
@@ -83,6 +78,8 @@ def additive(score: Score) -> Objective:
 
 def energy(power: Mapping[str, float], per_unit: float) -> Objective:
     """Total active compute and communication energy, in joules."""
+    from saga.schedulers.parametric.objectives import resolve_score
+
     return additive(resolve_score("energy", dict(power=power, per_unit=per_unit)))
 
 
@@ -90,6 +87,8 @@ def device_energy(
     device: str, power: Mapping[str, float], per_unit: float
 ) -> Objective:
     """Compute and transfer energy charged to one device."""
+    from saga.schedulers.parametric.objectives import resolve_score
+
     return additive(
         resolve_score(
             "device_energy", dict(device=device, power=power, per_unit=per_unit)
@@ -99,16 +98,25 @@ def device_energy(
 
 def communication() -> Objective:
     """Total remote edge volume."""
+    from saga.schedulers.parametric.objectives import resolve_score
+
     return additive(resolve_score("communication", {}))
 
 
 def cost(rates: Mapping[str, float]) -> Objective:
     """Total bill under per-second execution pricing."""
+    from saga.schedulers.parametric.objectives import resolve_score
+
     return additive(resolve_score("cost", dict(rates=rates)))
 
 
 def peak_memory(memory: Mapping[str, float]) -> Objective:
     """Maximum concurrent working set, including overlapping processors."""
+    from saga.schedulers.parametric.objectives import (
+        resolve_score,
+        peak_memory as memory_score,
+    )
+
     return Objective(
         lambda s: memory_score(s, memory=memory),
         resolve_score("peak_memory", dict(memory=memory)),
