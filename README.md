@@ -142,3 +142,20 @@ This material is based upon work supported by the National Science Foundation un
 ### Shared scheduling objectives
 
 [Use one objective for greedy placement and complete schedules](scripts/examples/placement_scores/README.md#5-reuse-the-objective-on-complete-schedules) with `saga.objectives`.
+
+### Pareto analysis
+
+Run `uv run python scripts/examples/pareto/fork_join.py` to reproduce the
+[81-placement example](scripts/examples/pareto/fork_join.py) and write
+`fork_join.pdf`. Both axes are minimized. Seven points are nondominated,
+but only five minimize a weighted sum. A deadline of 8 recovers the best
+on-time reliability, a point the weighted sweep cannot reach.
+
+Use `saga.pareto.weighted_sum(metrics, weights, bounds)` with fixed,
+increasing reference ranges. Omit bounds to combine raw costs. Select
+among completed schedules with `minimize(plans, failure, [Limit(time, 8)])`.
+This filters the supplied candidates and reports an empty feasible set.
+It does not enforce feasibility during search. For two costs,
+`supported_weights(points)` intersects linear inequalities using exact
+fractions of the input values and normalizes over the entire supplied set.
+These results describe the sampled frontier unless enumeration is exhaustive.
