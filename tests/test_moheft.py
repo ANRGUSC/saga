@@ -32,3 +32,15 @@ def test_fork_join(monkeypatch):
     with pytest.raises(ValueError):
         MOHEFT(metrics=metrics, width=0)
     assert len(demo["compare"]().collections) == 5
+
+
+def test_sparse_network_keeps_local_routes():
+    from saga import Network, TaskGraph
+    from saga.objectives import communication, makespan
+
+    net = Network.create([("a", 1), ("b", 2)], [])
+    g = TaskGraph.create([("x", 1), ("y", 1)], [("x", "y", 1)])
+    solver = MOHEFT(metrics=(makespan(), communication()))
+    assert solver.schedule(net, g).makespan == 1
+    with pytest.raises(ConstraintViolation):
+        solver.frontier(net, g, node_constraints={"x": {"a"}, "y": {"b"}})

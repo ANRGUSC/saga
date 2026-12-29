@@ -129,3 +129,23 @@ class ParetoScheduler(Scheduler):
     ) -> list[Schedule]:
         """Search for feasible schedules under optional task restrictions."""
         raise NotImplementedError
+
+
+def priority_order(network: Network, graph: TaskGraph) -> list[str]:
+    """Use HEFT ranks unless zero speeds make the mean delay undefined.
+
+    Args:
+        network: Processors and links, possibly with unavailable resources.
+        graph: Workflow to order.
+
+    Returns:
+        HEFT order, or a deterministic topological order on sparse inputs.
+    """
+    import networkx as nx
+    from saga.schedulers.heft import heft_rank_sort
+
+    if any(n.speed <= 0 for n in network.nodes) or any(
+        e.speed <= 0 for e in network.edges
+    ):
+        return list(nx.lexicographical_topological_sort(graph.graph))
+    return heft_rank_sort(network, graph)
