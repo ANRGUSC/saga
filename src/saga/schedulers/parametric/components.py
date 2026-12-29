@@ -17,7 +17,7 @@ from saga.schedulers.cpop import cpop_ranks
 from saga import Network, TaskGraph, Schedule
 
 import networkx as nx
-from typing import Dict, Iterable, List, Hashable, Literal, Optional, Set
+from typing import Dict, Iterable, List, Literal, Optional, Set
 
 
 class UpwardRanking(InitialPriority):
@@ -217,41 +217,49 @@ class ParametricKDepthScheduler(Scheduler, BaseModel):
             if schedule is None
             else deepcopy(schedule)
         )
-        scheduled_tasks: Dict[Hashable, ScheduledTask] = {}
-        while queue:
-            task_name = queue.pop(0)
-            k_depth_successors = nx.single_source_shortest_path_length(
-                G=task_graph.graph, source=task_name, cutoff=self.k_depth
+        placed = {t.name for _, tasks in schedule.items() for t in tasks}
+        for index, task_name in enumerate(queue):
+            if task_name in placed:
+                continue
+            allowed = schedule.allowed_nodes(task_name)
+            candidates = sorted(
+                node
+                for node in network.nodes
+                if allowed is None or node.name in allowed
             )
-            sub_task_graph = task_graph.graph.subgraph(
-                set(scheduled_tasks.keys())
-                | set(k_depth_successors.keys())
-                | {task_name}
-            )
+            if not candidates:
+                raise ConstraintViolation(f"No eligible node for task {task_name}")
 
+            # A join within k hops may still need an unscheduled sibling.
+            # Only simulate tasks whose inputs are available in this trial.
+            reachable = nx.single_source_shortest_path_length(
+                task_graph.graph, task_name, cutoff=self.k_depth
+            )
+            horizon = placed | {task_name}
+            for successor in queue[index + 1 :]:
+                if successor in reachable and all(
+                    edge.source in horizon for edge in task_graph.in_edges(successor)
+                ):
+                    horizon.add(successor)
+            # Avoid creating artificial sources/sinks absent from the full schedule.
+            trial_graph = TaskGraph(
+                tasks=frozenset(t for t in task_graph.tasks if t.name in horizon),
+                dependencies=frozenset(
+                    e for e in task_graph.dependencies if e.target in horizon
+                ),
+            )
             best_node, best_makespan = None, float("inf")
-            for node in network.nodes:
-                sub_schedule = deepcopy(schedule)
-                _network = deepcopy(network)
-                _task_graph = deepcopy(task_graph)
-                _sub_task_graph = TaskGraph.from_nx(sub_task_graph.copy().to_directed())
+            for node in candidates:
+                trial = deepcopy(schedule)
                 self.scheduler.insert_task.call(
-                    network=_network,
-                    task_graph=_task_graph,
-                    schedule=sub_schedule,
-                    task=task_name,
-                    min_start_time=min_start_time,
-                    nodes=[node],
+                    network, task_graph, trial, task_name, min_start_time, nodes=[node]
                 )
-                sub_schedule = self.scheduler.schedule(
-                    network=_network,
-                    task_graph=_sub_task_graph,
-                    schedule=sub_schedule,
-                    min_start_time=min_start_time,
+                trial = self.scheduler.schedule(
+                    network, trial_graph, schedule=trial, min_start_time=min_start_time
                 )
-                if schedule.makespan < best_makespan:
+                if trial.makespan < best_makespan:
                     best_node = node
-                    best_makespan = schedule.makespan
+                    best_makespan = trial.makespan
 
             if best_node is None:
                 raise RuntimeError("No valid node found for task scheduling.")
@@ -263,7 +271,7 @@ class ParametricKDepthScheduler(Scheduler, BaseModel):
                 min_start_time=min_start_time,
                 nodes=[best_node],
             )
-            scheduled_tasks[task.name] = task
+            placed.add(task.name)
 
         return schedule
 
