@@ -159,3 +159,21 @@ It does not enforce feasibility during search. For two costs,
 `supported_weights(points)` intersects linear inequalities using exact
 fractions of the input values and normalizes over the entire supplied set.
 These results describe the sampled frontier unless enumeration is exhaustive.
+
+### Multiobjective list scheduling
+
+Run `uv run python scripts/examples/pareto/moheft_demo.py` for the
+[comparison with weighted HEFT and enumeration](scripts/examples/pareto/moheft_demo.py).
+`MOHEFT(metrics, width=16).schedule(net, dag)` in `saga.pareto_search`
+returns one schedule per distinct nondominated vector it finds. Each step
+extends retained schedules with the next HEFT-ranked task. When two
+prefixes place the fork on different processors, the slower prefix may
+later avoid a transfer. This adaptation retains additional dominance
+fronts when space permits and uses crowding distance to spread the choices.
+
+Use metrics defined on partial schedules. Increasing width consumes more
+memory and can change which trade-offs survive. Width 81 explores every
+assignment on this example. A fixed task order need not cover every
+possible schedule on other graphs. The plot uses full-enumeration ranges
+for the 11 greedy weights. This is a heuristic comparison, distinct from
+optimizing a weighted sum exactly over all placements.

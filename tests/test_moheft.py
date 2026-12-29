@@ -1,0 +1,33 @@
+from pathlib import Path
+from runpy import run_path
+import pytest
+from saga import ConstraintViolation
+from saga.pareto_search import MOHEFT, rank_and_distance
+
+
+def test_fronts_and_distance():
+    ranks = rank_and_distance([(0, 2), (1, 1), (2, 0), (2, 2), (3, 3)])
+    assert [r for r, d in ranks] == [0, 0, 0, 1, 2]
+    assert ranks[0] == ranks[2] < ranks[1]
+
+
+def test_fork_join(monkeypatch):
+    folder = Path(__file__).resolve().parents[1] / "scripts/examples/pareto"
+    monkeypatch.syspath_prepend(str(folder))
+    demo = run_path(str(folder / "moheft_demo.py"))
+    net, g, metrics = demo["instance"]()
+    full = MOHEFT(metrics, width=81)
+    plans = full.schedule(net, g)
+    exact = full.witnesses(list(demo["enumerate_plans"]()))
+    assert list(map(full.point, plans)) == list(map(full.point, exact))
+    assert len(plans) == 7
+    small = MOHEFT(metrics, width=3)
+    pinned = small.schedule(net, g, node_constraints={"3": {"2"}})
+    assert 1 <= len(pinned) <= 3 and all(
+        p.get_scheduled_task("3").node == "2" for p in pinned
+    )
+    with pytest.raises(ConstraintViolation):
+        small.schedule(net, g, node_constraints={"3": set()})
+    with pytest.raises(ValueError):
+        MOHEFT(metrics, width=0)
+    assert len(demo["compare"]().collections) == 5
