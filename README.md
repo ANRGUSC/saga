@@ -16,6 +16,8 @@ It ships with a collection of scheduling algorithms, including classic heuristic
 The algorithms are all implemented in Python using a common interface.  Scripts for validating and comparing the performance of the algorithms are also provided.
 
 
+[Tutorial: Change processor selection in five lines of Python](scripts/examples/placement_scores/README.md) using a custom score or one of five resource objectives.
+
 ## Prerequisites
 
 ### Python Version
@@ -136,3 +138,52 @@ A research paper that goes with this repo and that contains useful details is av
 This work was supported in part by Army Research Laboratory under Cooperative Agreement [W911NF-17-2-0196](https://www.usaspending.gov/award/ASST_NON_W911NF1720196_097).
 
 This material is based upon work supported by the National Science Foundation under Award No. [2451267](https://www.nsf.gov/awardsearch/show-award?AWD_ID=2451267).
+
+### Shared scheduling objectives
+
+[Use one objective for greedy placement and complete schedules](scripts/examples/placement_scores/README.md#5-reuse-the-objective-on-complete-schedules) with `saga.objectives`.
+
+### Pareto analysis
+
+Run `uv run python scripts/examples/pareto/fork_join.py` to reproduce the
+[81-placement example](scripts/examples/pareto/fork_join.py) and write
+`fork_join.pdf`. Both axes are minimized. Seven points are nondominated,
+but only five minimize a weighted sum. A deadline of 8 recovers the best
+on-time reliability, a point the weighted sweep cannot reach.
+
+Use `saga.pareto.weighted_sum(metrics, weights, bounds)` with fixed,
+increasing reference ranges. Omit bounds to combine raw costs. Select
+among completed schedules with `minimize(plans, failure, [Limit(time, 8)])`.
+This filters the supplied candidates and reports an empty feasible set.
+It does not enforce feasibility during search. For two costs,
+`supported_weights(points)` intersects linear inequalities using exact
+fractions of the input values and normalizes over the entire supplied set.
+These results describe the sampled frontier unless enumeration is exhaustive.
+
+#### Age of information from two objectives
+
+The [fork–join example](scripts/examples/pareto/fork_join.py) also prints
+age of information (AoI) estimates for the same 81 placements. Suppose a
+fresh sample starts every `I` seconds and each result arrives after a
+constant latency `L`. Age rises from `L` to `L + I` between deliveries.
+Its time average is `L + I/2` and its peak is `L + I`.
+
+```python
+from saga.objectives import makespan, throughput
+from saga.pareto import weighted_sum
+
+latency, period = makespan(), throughput()
+mean_age = weighted_sum([latency, period], [1, 0.5])
+peak_age = weighted_sum([latency, period], [1, 1])
+```
+
+Both costs are in seconds, so omit normalization. Here `throughput()`
+returns the bottleneck time per input. The minimum estimated mean and
+peak ages are 5.25 and 7 seconds. Requiring at least one result every
+three seconds rules out the fastest single execution. Applying
+`Limit(period, 3)` raises the minimum estimated mean age to 6 seconds
+(4.5 seconds of latency plus half of 3 seconds).
+
+These scores use single-input makespan and the bottleneck bound.
+A placement that passes the filter still needs a periodic schedule
+that achieves both values without processor or link conflicts.
