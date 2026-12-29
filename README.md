@@ -154,3 +154,21 @@ This material is based upon work supported by the National Science Foundation un
 ### Shared scheduling objectives
 
 [Use one objective for greedy placement and complete schedules](scripts/examples/placement_scores/README.md#5-reuse-the-objective-on-complete-schedules) with `saga.objectives`.
+
+### Compare local and population searches across objectives
+
+Run `uv run python scripts/examples/search_objectives/main.py` for a
+[reproducible comparison](scripts/examples/search_objectives/main.py).
+Choose `GeneticScheduler(objective=energy(power, per_unit), seed=7, evaluations=64)`
+or pass any finite deterministic function of a full schedule. The default
+keeps the fast makespan decoder. Custom metrics evaluate isolated candidate
+schedules, including any frozen prefix. Costs are minimized and may be negative.
+The example reports seconds, joules, seconds per input and failure probability
+for every optimization target. The fast node uses 3 J per work unit versus
+1 J on the slow one. All-local makespans are 3 and 6 seconds respectively.
+
+Steepest descent scans entire neighborhoods. The other three methods use
+the same proposal budget after initialization. Fix a seed for repeatability,
+then compare several seeds at equal budgets. Report wall time separately,
+since metric evaluation may dominate search. The fixed HEFT order limits
+the assignments and timings explored.

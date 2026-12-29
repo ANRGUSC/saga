@@ -1,7 +1,7 @@
 """Bounded search in a product of finite processor domains.
 
 Each coordinate indexes the eligible nodes for one task. The caller supplies
-a feasible incumbent and a deterministic makespan evaluator. Ties retain
+a feasible incumbent and a deterministic scalar evaluator. Ties retain
 the incumbent, including when the entire population has the same score.
 """
 
@@ -34,8 +34,8 @@ def _solve(
         return x[:i] + ((x[i] + rng.randrange(1, sizes[i])) % sizes[i],) + x[i + 1 :]
 
     initial = cost(start)
-    if initial <= eps:
-        return start
+    # A user-supplied objective may legitimately be zero or negative.
+    scale = abs(initial) if abs(initial) > eps else 1.0
     best = start
     minimum = initial
 
@@ -58,7 +58,7 @@ def _solve(
             temperature = 0.04 * 0.005 ** ((k // length) / last)
             delta = score - value
             if delta <= eps or rng.random() < 1 / (
-                1 + exp(min(700.0, (delta / initial) / (0.5 * temperature)))
+                1 + exp(min(700.0, (delta / scale) / (0.5 * temperature)))
             ):
                 current, value = trial, score
         return best

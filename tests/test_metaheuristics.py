@@ -125,3 +125,54 @@ def test_steepest_rejects_tiny_improvement():
     assert SteepestDescentScheduler()._optimize(
         (0,), (2,), lambda x: 1 - x[0] * EPS / 2
     ) == (0,)
+
+
+def test_objective_changes_assignment_even_with_zero_initial_cost(solver):
+    net = Network.create([("x", 2), ("y", 1)], [("x", "y", 1)])
+    graph = TaskGraph.create([("a", 2)], [])
+
+    def metric(s):
+        return -float(s.get_scheduled_task("a").node == "y")
+
+    assert solver.schedule(net, graph).makespan == 1
+    solver.objective = metric
+    assert solver.schedule(net, graph).makespan == 2
+
+
+def test_full_objective_isolated_and_default_equivalent(solver):
+    from saga.objectives import makespan
+
+    net = Network.create([("x", 2), ("y", 1)], [("x", "y", 1)])
+    g = diamond()
+    baseline = solver.schedule(net, g)
+    solver.objective = makespan()
+    assert solver.schedule(net, g).mapping == baseline.mapping
+    partial = Schedule(g, net, node_constraints={"b": {"y"}})
+
+    def objective(trial):
+        assert not partial.is_scheduled("d")
+        assert trial.get_scheduled_task("b").node == "y"
+        return trial.makespan
+
+    solver.objective = objective
+    validate(solver.schedule(net, g, partial))
+    solver.objective = lambda s: float("nan")
+    with pytest.raises(ValueError, match="finite"):
+        solver.schedule(net, g)
+
+
+def test_cross_objective_tutorial():
+    from pathlib import Path
+    from runpy import run_path
+
+    compare = run_path(
+        str(
+            Path(__file__).resolve().parents[1]
+            / "scripts/examples/search_objectives/main.py"
+        )
+    )["compare"]
+    rows = list(compare())
+    assert len(rows) == 16
+    for _, target, values in rows:
+        if target == "joules":
+            assert values["joules"] == pytest.approx(6)

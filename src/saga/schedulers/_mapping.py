@@ -14,10 +14,17 @@ from saga import (
     Scheduler,
     TaskGraph,
 )
+from saga.objectives import Metric, checked
 from ._population import Cost, Method, Vector, _solve
 
 
 class _MappingScheduler(Scheduler):
+    objective: Metric | None = Field(
+        default=None,
+        exclude_if=lambda x: x is None,
+        description="Minimize a finite complete-schedule metric. Default: makespan.",
+    )
+
     @abstractmethod
     def _optimize(self, initial: Vector, sizes: Vector, cost: Cost) -> Vector:
         """Return an assignment for the fixed-order decoder."""
@@ -128,6 +135,14 @@ class _MappingScheduler(Scheduler):
         prefix = result.makespan
 
         def decode(x: Vector, commit: bool = False) -> float:
+            # Only custom metrics need materialized trial schedules.
+            target = (
+                result
+                if commit
+                else (
+                    result.model_copy(deep=True) if self.objective is not None else None
+                )
+            )
             free = floor.copy()
             done = frozen.copy()
             for t, index in zip(order, x):
@@ -141,8 +156,10 @@ class _MappingScheduler(Scheduler):
                 b = a + duration[t, p]
                 done[t] = p, b
                 free[p] = b
-                if commit:
-                    result.add_task(ScheduledTask(node=p, name=t, start=a, end=b))
+                if target is not None:
+                    target.add_task(ScheduledTask(node=p, name=t, start=a, end=b))
+            if not commit and target is not None and self.objective is not None:
+                return checked(self.objective(target))
             return max(prefix, max(free.values()))
 
         best = self._optimize(initial, sizes, decode)
