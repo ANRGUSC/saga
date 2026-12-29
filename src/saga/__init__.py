@@ -12,6 +12,14 @@ from itertools import product
 EPS = 1e-9
 
 
+def _finish_time(start: float, duration: float) -> float:
+    """Keep positive work from disappearing when the clock is large relative to the duration."""
+    end = start + duration
+    if duration > 0 and end <= start:
+        return math.nextafter(start, math.inf)
+    return end
+
+
 class ConstraintViolation(Exception):
     """Raised when a task is placed on a node its constraints forbid."""
 
@@ -836,7 +844,8 @@ class Schedule(BaseModel):
         else:
             if (
                 not self.mapping[node.name]
-                or min_start_time + exec_time <= self.mapping[node.name][0].start
+                or _finish_time(min_start_time, exec_time)
+                <= self.mapping[node.name][0].start
             ):
                 return min_start_time
             for left, right in zip(
@@ -844,10 +853,13 @@ class Schedule(BaseModel):
             ):
                 if (
                     min_start_time >= left.end
-                    and min_start_time + exec_time <= right.start
+                    and _finish_time(min_start_time, exec_time) <= right.start
                 ):
                     return min_start_time
-                elif min_start_time < left.end and left.end + exec_time <= right.start:
+                elif (
+                    min_start_time < left.end
+                    and _finish_time(left.end, exec_time) <= right.start
+                ):
                     return left.end
             min_start_time = max(min_start_time, self.mapping[node.name][-1].end)
             return min_start_time
