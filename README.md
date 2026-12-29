@@ -159,3 +159,31 @@ It does not enforce feasibility during search. For two costs,
 `supported_weights(points)` intersects linear inequalities using exact
 fractions of the input values and normalizes over the entire supplied set.
 These results describe the sampled frontier unless enumeration is exhaustive.
+
+#### Age of information from two objectives
+
+The [fork–join example](scripts/examples/pareto/fork_join.py) also prints
+age of information (AoI) estimates for the same 81 placements. Suppose a
+fresh sample starts every `I` seconds and each result arrives after a
+constant latency `L`. Age rises from `L` to `L + I` between deliveries.
+Its time average is `L + I/2` and its peak is `L + I`.
+
+```python
+from saga.objectives import makespan, throughput
+from saga.pareto import weighted_sum
+
+latency, period = makespan(), throughput()
+mean_age = weighted_sum([latency, period], [1, 0.5])
+peak_age = weighted_sum([latency, period], [1, 1])
+```
+
+Both costs are in seconds, so omit normalization. Here `throughput()`
+returns the bottleneck time per input. The minimum estimated mean and
+peak ages are 5.25 and 7 seconds. Requiring at least one result every
+three seconds rules out the fastest single execution. Applying
+`Limit(period, 3)` raises the minimum estimated mean age to 6 seconds
+(4.5 seconds of latency plus half of 3 seconds).
+
+These scores use single-input makespan and the bottleneck bound.
+A placement that passes the filter still needs a periodic schedule
+that achieves both values without processor or link conflicts.
