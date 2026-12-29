@@ -209,3 +209,11 @@ for the 11 greedy weights. This is a heuristic comparison, distinct from
 optimizing a weighted sum exactly over all placements.
 
 Like HEFT, `schedule()` returns one Schedule. It chooses the first solution in lexicographic metric order. Use `frontier()` to retain the alternatives.
+
+### NSGA-II on processor assignments
+
+Run `uv run python scripts/examples/pareto/nsga2_demo.py` for a [seeded comparison](scripts/examples/pareto/nsga2_demo.py) of NSGA-II, MOHEFT, exact enumeration and a weighted sweep. The example reports frontier coverage, two-dimensional hypervolume to a common reference of (10, 0.3), and elapsed seconds. Weighted selection uses already enumerated schedules, so its timing excludes generating them.
+
+Import `NSGAII` from `saga.schedulers`. Use `NSGAII(metrics=(makespan(), failure), population=16, generations=20, seed=7).frontier(net, dag)` for all retained trade-offs, or `schedule()` for the lexicographically first one. The population contains distinct processor assignments in HEFT order. Each generation uses rank and crowding tournaments, one-point crossover (probability 0.9), single-coordinate mutation (0.2) and elitist replacement. Crossover and mutation rates are per child. This adaptation of [Deb et al.](https://doi.org/10.1109/4235.996017) shares the scalar search's processor-index representation and relocation move. It decodes with earliest-gap insertion. Bounded initialization can miss a feasible assignment on a sparse network. A fixed order and a finite population do not guarantee an exact frontier.
+
+Try generations 0, 5 and 20 with the same seed to inspect progress. Then vary seeds, compare at equal budgets and report runtimes. Larger populations can preserve more alternatives but ranking costs quadratic time in population size for a fixed number of metrics.

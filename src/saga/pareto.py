@@ -127,3 +127,47 @@ def plot_frontier(points: Iterable[Point], *, ax=None, labels=("Cost 1", "Cost 2
     ax.set(xlabel=labels[0], ylabel=labels[1])
     ax.legend()
     return ax
+
+
+def hypervolume_2d(points: Iterable[Point], reference: Point) -> float:
+    """Compute the area dominated by a two-cost frontier up to a common reference.
+
+    Args:
+        points: Finite objective pairs to minimize.
+        reference: A weakly worse point in both coordinates.
+
+    Returns:
+        The union area of rectangles from each point to the reference.
+    """
+    data = list(points)
+    if (
+        len(reference) != 2
+        or not all(map(isfinite, reference))
+        or any(len(p) != 2 or p[0] > reference[0] or p[1] > reference[1] for p in data)
+    ):
+        raise ValueError("Expected two costs and a weakly worse reference point")
+    area = 0.0
+    right, top = reference
+    for x, y in frontier(data):
+        area += (right - x) * (top - y)
+        top = y
+    return area
+
+
+def coverage(points: Iterable[Point], reference: Iterable[Point]) -> float:
+    """Measure the fraction of a reference frontier attained or dominated.
+
+    Args:
+        points: Candidate cost vectors.
+        reference: Nonempty collection of reference vectors.
+
+    Returns:
+        Fraction of distinct nondominated reference vectors weakly dominated.
+    """
+    target = frontier(reference)
+    if not target:
+        raise ValueError("Empty reference set")
+    found = frontier(points)
+    return sum(any(a == b or dominates(a, b) for a in found) for b in target) / len(
+        target
+    )

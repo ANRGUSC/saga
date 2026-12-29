@@ -5,6 +5,7 @@ import traceback
 from saga import Network, Scheduler, TaskGraph
 from saga.objectives import makespan, communication
 from saga.schedulers import (
+    NSGAII,
     MOHEFT,
     BruteForceScheduler,
     CpopScheduler,
@@ -58,6 +59,7 @@ def run_test(scheduler: Scheduler, network: Network, task_graph: TaskGraph) -> b
 
 # Parametrize the schedulers
 schedulers = [
+    NSGAII(metrics=(makespan(), communication()), population=6, generations=2),
     MOHEFT(metrics=(makespan(), communication()), width=4),
     HeftScheduler(),
     PEFTScheduler(),

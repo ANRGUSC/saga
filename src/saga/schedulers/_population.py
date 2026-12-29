@@ -15,6 +15,22 @@ Vector = tuple[int, ...]
 Cost = Callable[[Vector], float]
 
 
+def relocate(x: Vector, sizes: Vector, moving: list[int], rng: Random) -> Vector:
+    """Change one mutable processor index, preserving its eligible domain.
+
+    Args:
+        x: Current assignment.
+        sizes: Number of eligible processors per task.
+        moving: Indices with at least two choices.
+        rng: Scheduler-local random generator.
+
+    Returns:
+        A new assignment differing at one coordinate.
+    """
+    i = rng.choice(moving)
+    return x[:i] + ((x[i] + rng.randrange(1, sizes[i])) % sizes[i],) + x[i + 1 :]
+
+
 def _solve(
     method: Method,
     start: Vector,
@@ -30,8 +46,7 @@ def _solve(
         return start
 
     def move(x: Vector) -> Vector:
-        i = rng.choice(moving)
-        return x[:i] + ((x[i] + rng.randrange(1, sizes[i])) % sizes[i],) + x[i + 1 :]
+        return relocate(x, sizes, moving, rng)
 
     initial = cost(start)
     # A user-supplied objective may legitimately be zero or negative.
